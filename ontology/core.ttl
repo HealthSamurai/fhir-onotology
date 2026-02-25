@@ -1,0 +1,387 @@
+@prefix : <https://github.com/HealthSamurai/fhir-onotology/ontology/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://github.com/HealthSamurai/fhir-onotology/ontology/core> a owl:Ontology ;
+  rdfs:label "FHIR Semantic RAG Ontology Core"@en ;
+  rdfs:comment "Draft core ontology for FHIR semantic RAG: resource model, conformance, terminology, API, categorization, and patterns."@en ;
+  owl:versionInfo "0.1.0-draft" .
+
+### Classes
+
+:ResourceType a owl:Class ;
+  rdfs:label "ResourceType"@en ;
+  rdfs:comment "FHIR resource type (e.g., Patient, Encounter, Observation)."@en .
+
+:Resource a owl:Class ;
+  rdfs:subClassOf :ResourceType ;
+  rdfs:label "Resource"@en ;
+  rdfs:comment "Abstract base FHIR resource type."@en .
+
+:DomainResource a owl:Class ;
+  rdfs:subClassOf :Resource ;
+  rdfs:label "DomainResource"@en ;
+  rdfs:comment "Abstract FHIR type that adds text, contained, extension, and modifierExtension."@en .
+
+:MetadataResource a owl:Class ;
+  rdfs:subClassOf :DomainResource ;
+  rdfs:label "MetadataResource"@en ;
+  rdfs:comment "Common ancestor for conformance and knowledge artifacts."@en .
+
+:CanonicalResource a owl:Class ;
+  rdfs:subClassOf :DomainResource ;
+  rdfs:label "CanonicalResource"@en ;
+  rdfs:comment "Abstract base for canonical artifacts (primarily relevant in R5+)."@en .
+
+:DataType a owl:Class ;
+  rdfs:label "DataType"@en ;
+  rdfs:comment "FHIR primitive and complex data type."@en .
+
+:ElementDefinition a owl:Class ;
+  rdfs:label "ElementDefinition"@en ;
+  rdfs:comment "Element schema definition (e.g., Patient.name, Observation.value[x])."@en .
+
+:FHIRRelease a owl:Class ;
+  rdfs:label "FHIRRelease"@en ;
+  rdfs:comment "Explicit FHIR core release/version."@en .
+
+:ImplementationGuide a owl:Class ;
+  rdfs:label "ImplementationGuide"@en ;
+  rdfs:comment "Implementation guide canonical concept across versions."@en .
+
+:IGRelease a owl:Class ;
+  rdfs:label "IGRelease"@en ;
+  rdfs:comment "Specific release of an ImplementationGuide (canonical + version)."@en .
+
+:Profile a owl:Class ;
+  rdfs:label "Profile"@en ;
+  rdfs:comment "FHIR profile constraints over ResourceType and ElementDefinition."@en .
+
+:Extension a owl:Class ;
+  rdfs:label "Extension"@en ;
+  rdfs:comment "FHIR extension definition for additional data."@en .
+
+:CodeSystem a owl:Class ;
+  rdfs:label "CodeSystem"@en ;
+  rdfs:comment "Source of coded concepts and hierarchies."@en .
+
+:ValueSet a owl:Class ;
+  rdfs:label "ValueSet"@en ;
+  rdfs:comment "Set/rules for selecting codes from one or more code systems."@en .
+
+:ResourceCategory a owl:Class ;
+  rdfs:label "ResourceCategory"@en ;
+  rdfs:comment "Top-level category for resource taxonomy."@en .
+
+:ResourceSubcategory a owl:Class ;
+  rdfs:label "ResourceSubcategory"@en ;
+  rdfs:comment "Subcategory inside a ResourceCategory."@en .
+
+:WorkingGroup a owl:Class ;
+  rdfs:label "WorkingGroup"@en ;
+  rdfs:comment "HL7 working group associated with resources."@en .
+
+:Pattern a owl:Class ;
+  rdfs:label "Pattern"@en ;
+  rdfs:comment "Reusable abstraction across resource types."@en .
+
+:DesignPattern a owl:Class ;
+  rdfs:subClassOf :Pattern ;
+  rdfs:label "DesignPattern"@en ;
+  rdfs:comment "Design-level pattern (e.g., FiveWs)."@en .
+
+:InterfacePattern a owl:Class ;
+  rdfs:subClassOf :Pattern ;
+  rdfs:label "InterfacePattern"@en ;
+  rdfs:comment "Interface abstraction pattern (e.g., Participant)."@en .
+
+:PatternFacet a owl:Class ;
+  rdfs:label "PatternFacet"@en ;
+  rdfs:comment "Pattern aspect (e.g., FiveWs Event/Request/Definition)."@en .
+
+:Interaction a owl:Class ;
+  rdfs:label "Interaction"@en ;
+  rdfs:comment "FHIR REST interaction (read, update, search-type, etc.)."@en .
+
+:Operation a owl:Class ;
+  rdfs:label "Operation"@en ;
+  rdfs:comment "FHIR operation ($everything, $validate, $expand, etc.)."@en .
+
+### Object properties
+
+:extends a owl:ObjectProperty, owl:TransitiveProperty ;
+  rdfs:label "extends"@en ;
+  rdfs:comment "Inheritance-like relation between resource types."@en ;
+  rdfs:domain :ResourceType ;
+  rdfs:range :ResourceType .
+
+:usesDataType a owl:ObjectProperty ;
+  rdfs:label "usesDataType"@en ;
+  rdfs:comment "Associates type/element/extension to a data type."@en .
+
+:consistsOf a owl:ObjectProperty ;
+  rdfs:label "consistsOf"@en ;
+  rdfs:comment "ResourceType consists of ElementDefinition entries."@en ;
+  rdfs:domain :ResourceType ;
+  rdfs:range :ElementDefinition .
+
+:boundTo a owl:ObjectProperty ;
+  rdfs:label "boundTo"@en ;
+  rdfs:comment "ElementDefinition or Extension is bound to a ValueSet."@en .
+
+:allowsExtension a owl:ObjectProperty ;
+  rdfs:label "allowsExtension"@en ;
+  rdfs:comment "ElementDefinition/Profile allows use of an Extension."@en .
+
+:defines a owl:ObjectProperty ;
+  rdfs:label "defines"@en ;
+  rdfs:comment "FHIRRelease defines core model artifacts."@en .
+
+:definedInFHIRRelease a owl:ObjectProperty ;
+  rdfs:label "definedInFHIRRelease"@en ;
+  rdfs:comment "Artifact belongs to a specific FHIR core release."@en .
+
+:hasRelease a owl:ObjectProperty ;
+  rdfs:label "hasRelease"@en ;
+  rdfs:comment "ImplementationGuide has concrete releases."@en ;
+  rdfs:domain :ImplementationGuide ;
+  rdfs:range :IGRelease ;
+  owl:inverseOf :versionOf .
+
+:versionOf a owl:ObjectProperty ;
+  rdfs:label "versionOf"@en ;
+  rdfs:comment "IGRelease is a version of an ImplementationGuide."@en ;
+  rdfs:domain :IGRelease ;
+  rdfs:range :ImplementationGuide ;
+  owl:inverseOf :hasRelease .
+
+:targetsFHIRRelease a owl:ObjectProperty ;
+  rdfs:label "targetsFHIRRelease"@en ;
+  rdfs:comment "IGRelease targets a specific FHIR core release."@en ;
+  rdfs:domain :IGRelease ;
+  rdfs:range :FHIRRelease .
+
+:constrains a owl:ObjectProperty ;
+  rdfs:label "constrains"@en ;
+  rdfs:comment "IG/Profile constraints over resource types and elements."@en .
+
+:publishes a owl:ObjectProperty ;
+  rdfs:label "publishes"@en ;
+  rdfs:comment "IG/IGRelease publishes artifacts such as profiles and terminology resources."@en .
+
+:definesInteraction a owl:ObjectProperty ;
+  rdfs:label "definesInteraction"@en ;
+  rdfs:domain :ImplementationGuide ;
+  rdfs:range :Interaction .
+
+:definesOperation a owl:ObjectProperty ;
+  rdfs:label "definesOperation"@en ;
+  rdfs:domain :ImplementationGuide ;
+  rdfs:range :Operation .
+
+:drawsFrom a owl:ObjectProperty ;
+  rdfs:label "drawsFrom"@en ;
+  rdfs:domain :ValueSet ;
+  rdfs:range :CodeSystem .
+
+:hasSubcategory a owl:ObjectProperty ;
+  rdfs:label "hasSubcategory"@en ;
+  rdfs:domain :ResourceCategory ;
+  rdfs:range :ResourceSubcategory .
+
+:categorizedAs a owl:ObjectProperty ;
+  rdfs:label "categorizedAs"@en ;
+  rdfs:domain :ResourceType ;
+  rdfs:range :ResourceSubcategory .
+
+:owns a owl:ObjectProperty ;
+  rdfs:label "owns"@en ;
+  rdfs:domain :WorkingGroup ;
+  rdfs:range :ResourceType ;
+  owl:inverseOf :ownedBy .
+
+:ownedBy a owl:ObjectProperty ;
+  rdfs:label "ownedBy"@en ;
+  rdfs:domain :ResourceType ;
+  rdfs:range :WorkingGroup ;
+  owl:inverseOf :owns .
+
+:hasFacet a owl:ObjectProperty ;
+  rdfs:label "hasFacet"@en ;
+  rdfs:domain :Pattern ;
+  rdfs:range :PatternFacet .
+
+:implementsPattern a owl:ObjectProperty ;
+  rdfs:label "implementsPattern"@en ;
+  rdfs:domain :ResourceType ;
+  rdfs:range :Pattern .
+
+:implementsFacet a owl:ObjectProperty ;
+  rdfs:label "implementsFacet"@en ;
+  rdfs:domain :ResourceType ;
+  rdfs:range :PatternFacet .
+
+:mappedAt a owl:ObjectProperty ;
+  rdfs:label "mappedAt"@en ;
+  rdfs:domain :Pattern ;
+  rdfs:range :ElementDefinition .
+
+:supportsInteraction a owl:ObjectProperty ;
+  rdfs:label "supportsInteraction"@en ;
+  rdfs:domain :ResourceType ;
+  rdfs:range :Interaction .
+
+:supportsOperation a owl:ObjectProperty ;
+  rdfs:label "supportsOperation"@en ;
+  rdfs:domain :ResourceType ;
+  rdfs:range :Operation .
+
+### Datatype properties
+
+:id a owl:DatatypeProperty ;
+  rdfs:label "id"@en ;
+  rdfs:range xsd:string .
+
+:canonicalUrl a owl:DatatypeProperty ;
+  rdfs:label "canonicalUrl"@en ;
+  rdfs:range xsd:anyURI .
+
+:version a owl:DatatypeProperty ;
+  rdfs:label "version"@en ;
+  rdfs:range xsd:string .
+
+:name a owl:DatatypeProperty ;
+  rdfs:label "name"@en ;
+  rdfs:range xsd:string .
+
+:status a owl:DatatypeProperty ;
+  rdfs:label "status"@en ;
+  rdfs:range xsd:string .
+
+### Seed individuals: FHIR releases
+
+:FHIR_R4_4_0_1 a :FHIRRelease ;
+  :id "hl7.fhir.r4.core#4.0.1" ;
+  :name "FHIR R4 Core" ;
+  :version "4.0.1" ;
+  :status "active" .
+
+:FHIR_R5_5_0_0 a :FHIRRelease ;
+  :id "hl7.fhir.r5.core#5.0.0" ;
+  :name "FHIR R5 Core" ;
+  :version "5.0.0" ;
+  :status "active" .
+
+:FHIR_R6_6_0_0_ballot3 a :FHIRRelease ;
+  :id "hl7.fhir.r6.core#6.0.0-ballot3" ;
+  :name "FHIR R6 Core (CI Ballot3)" ;
+  :version "6.0.0-ballot3" ;
+  :status "draft" .
+
+### Seed individuals: categories and subcategories
+
+:FoundationCategory a :ResourceCategory ; :name "Foundation" .
+:BaseCategory a :ResourceCategory ; :name "Base" .
+:ClinicalCategory a :ResourceCategory ; :name "Clinical" .
+:FinancialCategory a :ResourceCategory ; :name "Financial" .
+:SpecializedCategory a :ResourceCategory ; :name "Specialized" .
+
+:ConformanceSubcategory a :ResourceSubcategory ; :name "Conformance" .
+:TerminologySubcategory a :ResourceSubcategory ; :name "Terminology" .
+:SecuritySubcategory a :ResourceSubcategory ; :name "Security" .
+:DocumentsSubcategory a :ResourceSubcategory ; :name "Documents" .
+:OtherSubcategory a :ResourceSubcategory ; :name "Other" .
+
+:IndividualsSubcategory a :ResourceSubcategory ; :name "Individuals" .
+:Entities1Subcategory a :ResourceSubcategory ; :name "Entities #1" .
+:Entities2Subcategory a :ResourceSubcategory ; :name "Entities #2" .
+:WorkflowSubcategory a :ResourceSubcategory ; :name "Workflow" .
+:ManagementSubcategory a :ResourceSubcategory ; :name "Management" .
+
+:SummarySubcategory a :ResourceSubcategory ; :name "Summary" .
+:DiagnosticsSubcategory a :ResourceSubcategory ; :name "Diagnostics" .
+:MedicationsSubcategory a :ResourceSubcategory ; :name "Medications" .
+:CareProvisionSubcategory a :ResourceSubcategory ; :name "Care Provision" .
+:RequestResponseSubcategory a :ResourceSubcategory ; :name "Request & Response" .
+
+:SupportSubcategory a :ResourceSubcategory ; :name "Support" .
+:BillingSubcategory a :ResourceSubcategory ; :name "Billing" .
+:PaymentSubcategory a :ResourceSubcategory ; :name "Payment" .
+:GeneralSubcategory a :ResourceSubcategory ; :name "General" .
+
+:PublicHealthResearchSubcategory a :ResourceSubcategory ; :name "Public Health & Research" .
+:DefinitionalArtifactsSubcategory a :ResourceSubcategory ; :name "Definitional Artifacts" .
+:EvidenceBasedMedicineSubcategory a :ResourceSubcategory ; :name "Evidence-Based Medicine" .
+:QualityReportingTestingSubcategory a :ResourceSubcategory ; :name "Quality Reporting & Testing" .
+:MedicationDefinitionSubcategory a :ResourceSubcategory ; :name "Medication Definition" .
+
+:FoundationCategory :hasSubcategory
+  :ConformanceSubcategory,
+  :TerminologySubcategory,
+  :SecuritySubcategory,
+  :DocumentsSubcategory,
+  :OtherSubcategory .
+
+:BaseCategory :hasSubcategory
+  :IndividualsSubcategory,
+  :Entities1Subcategory,
+  :Entities2Subcategory,
+  :WorkflowSubcategory,
+  :ManagementSubcategory .
+
+:ClinicalCategory :hasSubcategory
+  :SummarySubcategory,
+  :DiagnosticsSubcategory,
+  :MedicationsSubcategory,
+  :CareProvisionSubcategory,
+  :RequestResponseSubcategory .
+
+:FinancialCategory :hasSubcategory
+  :SupportSubcategory,
+  :BillingSubcategory,
+  :PaymentSubcategory,
+  :GeneralSubcategory .
+
+:SpecializedCategory :hasSubcategory
+  :PublicHealthResearchSubcategory,
+  :DefinitionalArtifactsSubcategory,
+  :EvidenceBasedMedicineSubcategory,
+  :QualityReportingTestingSubcategory,
+  :MedicationDefinitionSubcategory .
+
+### Seed individuals: working groups
+
+:BiomedicalResearchAndRegulationWG a :WorkingGroup ; :name "Biomedical Research and Regulation" .
+:CommunityBasedCollaborativeCareWG a :WorkingGroup ; :name "Community Based Collaborative Care" .
+:ClinicalDecisionSupportWG a :WorkingGroup ; :name "Clinical Decision Support" .
+:ClinicalQualityInformationWG a :WorkingGroup ; :name "Clinical Quality Information" .
+:HealthCareDevicesWG a :WorkingGroup ; :name "Health Care Devices" .
+:FHIRInfrastructureWG a :WorkingGroup ; :name "FHIR Infrastructure" .
+:FinancialManagementWG a :WorkingGroup ; :name "Financial Management" .
+:ImagingIntegrationWG a :WorkingGroup ; :name "Imaging Integration" .
+:InfrastructureAndMessagingWG a :WorkingGroup ; :name "Infrastructure And Messaging" .
+:OrdersAndObservationsWG a :WorkingGroup ; :name "Orders and Observations" .
+:PatientAdministrationWG a :WorkingGroup ; :name "Patient Administration" .
+:PatientCareWG a :WorkingGroup ; :name "Patient Care" .
+:PublicHealthWG a :WorkingGroup ; :name "Public Health" .
+:PharmacyWG a :WorkingGroup ; :name "Pharmacy" .
+:StructuredDocumentsWG a :WorkingGroup ; :name "Structured Documents" .
+:SecurityWG a :WorkingGroup ; :name "Security" .
+:TerminologyInfrastructureWG a :WorkingGroup ; :name "Terminology Infrastructure" .
+
+### Seed individuals: patterns
+
+:FiveWsPattern a :DesignPattern ;
+  :name "FiveWs (Attribution)" ;
+  :hasFacet :FiveWsEventFacet, :FiveWsRequestFacet, :FiveWsDefinitionFacet .
+
+:FiveWsEventFacet a :PatternFacet ; :name "FiveWs.Event" .
+:FiveWsRequestFacet a :PatternFacet ; :name "FiveWs.Request" .
+:FiveWsDefinitionFacet a :PatternFacet ; :name "FiveWs.Definition" .
+
+:ParticipantPattern a :InterfacePattern ; :name "Participant" .
+:ParticipantContactablePattern a :InterfacePattern ; :name "Participant-Contactable" .
+:ParticipantLivingPattern a :InterfacePattern ; :name "Participant-Living" .
+
